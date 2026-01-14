@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>For Noura</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Quicksand:wght@400;600&display=swap');
+
+  body, html {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: #000; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Quicksand', sans-serif; touch-action: none;
+  }
+
+  #overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: #000; z-index: 10000; display: flex;
+    flex-direction: column; align-items: center; justify-content: center;
+    transition: opacity 1s ease; text-align: center; padding: 20px;
+  }
+
+  .instruction-text {
+    color: rgba(255, 215, 0, 0.8); font-family: 'Quicksand', sans-serif;
+    font-size: 16px; margin-bottom: 25px; letter-spacing: 1px; line-height: 1.5;
+  }
+
+  .start-btn {
+    background: none; border: 1px solid gold; color: gold;
+    padding: 15px 45px; border-radius: 30px; font-size: 18px;
+    cursor: pointer; font-family: 'Cinzel', serif; letter-spacing: 4px;
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.2);
+  }
+
+  #space-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+
+  .meteor {
+    position: absolute; width: 2px; height: 130px;
+    background: linear-gradient(to top, #800020, transparent);
+    z-index: 2; filter: drop-shadow(0 0 8px #800020);
+    pointer-events: none; opacity: 0;
+    animation: meteorMove 4s linear infinite;
+  }
+  @keyframes meteorMove {
+    0% { transform: translate(250px, -150px) rotate(-45deg); opacity: 0; }
+    15% { opacity: 1; }
+    45% { transform: translate(-450px, 550px) rotate(-45deg); opacity: 0; }
+    100% { opacity: 0; }
+  }
+
+  h1 {
+    font-family: 'Cinzel', serif; color: #ffd700; font-size: 28px;
+    letter-spacing: 8px; position: absolute; top: 40px; z-index: 10;
+    text-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+  }
+
+  #maze-container {
+    position: relative; width: 320px; height: 320px;
+    background: rgba(10, 0, 10, 0.7); border: 1.5px solid rgba(128, 0, 32, 0.4);
+    border-radius: 20px; backdrop-filter: blur(12px); z-index: 5;
+  }
+
+  .wall {
+    position: absolute; 
+    background: linear-gradient(45deg, #800020, #b3002d);
+    border-radius: 8px;
+    animation: wallGlow 2s ease-in-out infinite alternate;
+  }
+  @keyframes wallGlow {
+    0% { box-shadow: 0 0 5px #800020; filter: brightness(0.8); }
+    100% { box-shadow: 0 0 20px #ff4d4d, 0 0 35px #800020; filter: brightness(1.2); }
+  }
+
+  #star {
+    position: absolute; width: 30px; height: 30px; background: #ffd700;
+    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    filter: drop-shadow(0 0 12px gold); z-index: 20; transition: all 0.2s ease-out;
+  }
+
+  #moon {
+    position: absolute; width: 36px; height: 36px; background: #fff;
+    border-radius: 50%; box-shadow: 0 0 25px #fff; z-index: 15;
+  }
+
+  #final-screen {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: black; display: none; flex-direction: column; 
+    align-items: center; justify-content: center; z-index: 9999;
+  }
+
+  .message-box {
+    max-width: 85%; width: 420px; padding: 35px; text-align: center;
+    color: #f1f5f9; font-size: 20px; line-height: 1.8;
+  }
+
+  .controls { position: absolute; bottom: 50px; display: grid; grid-template-columns: repeat(3, 80px); gap: 15px; z-index: 30; }
+  .btn {
+    width: 80px; height: 65px; background: rgba(128,0,32,0.25);
+    border: 1px solid rgba(128,0,32,0.5); border-radius: 18px; color: gold; font-size: 26px;
+  }
+</style>
+</head>
+<body>
+
+<div id="overlay">
+  <div class="instruction-text">Move the arrows to lead<br>the star to the moon</div>
+  <button class="start-btn" onclick="initExperience()">START</button>
+</div>
+
+<audio id="finishMusic" loop preload="auto">
+  <source src="https://files.catbox.moe/b2koeq.mp3" type="audio/mpeg">
+</audio>
+
+<canvas id="space-canvas"></canvas>
+<div id="meteor-field" style="position:fixed; top:0; left:0; width:100%; height:100%; z-index:2; pointer-events:none;"></div>
+
+<h1>I'M SORRY</h1>
+
+<div id="maze-container">
+  <div id="star"></div>
+  <div id="moon"></div>
+</div>
+
+<div class="controls">
+  <div style="grid-column: 2"><button class="btn" onclick="move(0, -40)">↑</button></div>
+  <button class="btn" onclick="move(-40, 0)">←</button>
+  <button class="btn" onclick="move(0, 40)">↓</button>
+  <button class="btn" onclick="move(40, 0)">→</button>
+</div>
+
+<div id="final-screen">
+  <div class="message-box">
+    𝑰 𝒌𝒏𝒐𝒘 𝒕𝒉𝒂𝒕 𝒘𝒐𝒓𝒅𝒔 𝒂𝒓𝒆𝒏'𝒕 𝒂𝒍𝒘𝒂𝒚𝒔 𝒆𝒏𝒐𝒖𝒈𝒉, 𝒃𝒖𝒕 𝑰 𝒘𝒂𝒏𝒕𝒆𝒅 𝒕𝒐 𝒔𝒂𝒚 𝑰'𝒎 𝒕𝒓𝒖𝒍𝒚 𝒔𝒐𝒓𝒓𝒚 𝒇𝒐𝒓 𝒆𝒗𝒆𝒓𝒚𝒕𝒉𝒊𝒏𝒈.<br><br>
+    𝒀𝒐𝒖 𝒅𝒆𝒔𝒆𝒓𝒗𝒆 𝒏𝒐𝒕𝒉𝒊𝒏𝒈 𝒃𝒖𝒕 𝒑𝒆𝒂𝒄𝒆 𝒂𝒏𝒅 𝒉𝒂𝒑𝒑𝒊𝒏𝒆𝒔𝒔, 𝒂𝒏𝒅 𝒊𝒕 𝒉𝒖𝒓𝒕𝒔 𝒎𝒆 𝒕𝒐 𝒌𝒏𝒐𝒘 𝑰 𝒎𝒊𝒈𝒉𝒕 𝒉𝒂𝒗𝒆 𝒃𝒆𝒆𝒏 𝒂 𝒓𝒆𝒂𝒔𝒐𝒏 𝒇𝒐𝒓 𝒚𝒐𝒖𝒓 𝒖𝒑𝒔𝒆𝒕.<br><br>
+    𝑷𝒍𝒆𝒂𝒔𝒆 𝒂𝒄𝒄𝒆𝒑𝒕 𝒕𝒉𝒊𝒔 𝒍𝒊𝒕𝒕𝒍𝒆 𝒈𝒆𝒔𝒕𝒖𝒓𝒆 𝒂𝒔 𝒂 𝒔𝒊𝒈𝒏 𝒐𝒇 𝒉𝒐𝒘 𝒎𝒖𝒄𝒉 𝑰 𝒄𝒂𝒓𝒆. 𝑳𝒆𝒕’𝒔 𝒔𝒕𝒂𝒓𝒕 𝒇𝒓𝒆𝒔𝒉, 𝑵𝒐𝒖𝒓𝒂. 🌹🤍
+  </div>
+</div>
+
+<script>
+  const audio = document.getElementById('finishMusic');
+  
+  function initExperience() {
+    document.getElementById('overlay').style.opacity = '0';
+    setTimeout(() => { document.getElementById('overlay').style.display = 'none'; }, 1000);
+    audio.play();
+  }
+
+  const canvas = document.getElementById('space-canvas');
+  const ctx = canvas.getContext('2d');
+  let w = canvas.width = window.innerWidth, h = canvas.height = window.innerHeight;
+  let stars = [];
+  function initStars() { stars = []; for(let i=0; i<350; i++) stars.push({ x: Math.random()*w-w/2, y: Math.random()*h-h/2, z: Math.random()*w }); }
+  function drawStars() {
+    ctx.fillStyle = '#000'; ctx.fillRect(0,0,w,h); ctx.translate(w/2, h/2);
+    stars.forEach(s => { s.z -= 4.5; if(s.z <= 0) s.z = w; let px = s.x*(w/s.z), py = s.y*(h/s.z), size = (1-s.z/w)*2.8; ctx.fillStyle = `rgba(255,255,255,${1-s.z/w})`; ctx.beginPath(); ctx.arc(px, py, size, 0, Math.PI*2); ctx.fill(); });
+    ctx.translate(-w/2, -h/2); requestAnimationFrame(drawStars);
+  }
+  initStars(); drawStars();
+
+  function spawnMeteor() { const f = document.getElementById('meteor-field'), m = document.createElement('div'); m.className = 'meteor'; m.style.left = Math.random()*w+'px'; f.appendChild(m); setTimeout(()=>m.remove(),4000); }
+  setInterval(spawnMeteor, 4000);
+
+  let starX = 10, starY = 10;
+  const tX = 275, tY = 275;
+  const walls = [{x:0, y:50, w:230, h:15}, {x:90, y:150, w:230, h:15}, {x:0, y:250, w:230, h:15}];
+  const starEl = document.getElementById('star'), moonEl = document.getElementById('moon');
+  walls.forEach(w => {
+    const d = document.createElement('div'); d.className='wall';
+    d.style.left=w.x+'px'; d.style.top=w.y+'px'; d.style.width=w.w+'px'; d.style.height=w.h+'px';
+    document.getElementById('maze-container').appendChild(d);
+  });
+
+  function move(dx, dy) {
+    let nx = starX + dx, ny = starY + dy;
+    if(nx < 0 || nx > 290 || ny < 0 || ny > 290 || walls.some(w => nx < w.x + w.w && nx + 30 > w.x && ny < w.y + w.h && ny + 30 > w.y)) return;
+    starX = nx; starY = ny;
+    starEl.style.left = starX + 'px'; starEl.style.top = starY + 'px';
+    if(Math.abs(starX - tX) < 25 && Math.abs(starY - tY) < 25) {
+      document.getElementById('final-screen').style.display = 'flex';
+    }
+  }
+  starEl.style.left=starX+'px'; starEl.style.top=starY+'px';
+  moonEl.style.left=tX+'px'; moonEl.style.top=tY+'px';
+</script>
+</body>
+  </html>
+  
